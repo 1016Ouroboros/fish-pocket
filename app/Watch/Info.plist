@@ -32,6 +32,6 @@
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
-	<string>com.wsw.dsh-ios</string>
+	<string>com.ouroboros1016.fishpocket</string>
 </dict>
 </plist>

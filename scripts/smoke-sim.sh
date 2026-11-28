@@ -15,7 +15,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 device="${SIM_DEVICE:-$(xcrun simctl list devices booted | sed -nE 's/.*\(([0-9A-F-]{36})\) \(Booted\).*/\1/p' | head -1)}"
 [ -n "$device" ] || { echo "no booted simulator; boot one or set SIM_DEVICE" >&2; exit 1; }
-bundle="${DSH_BUNDLE_ID:-com.wsw.dsh-ios}"
+bundle="${DSH_BUNDLE_ID:-com.ouroboros1016.fishpocket}"
 port="${SMOKE_PORT:-3080}"
 out="${1:-$root/app/build/smoke/$(date +%Y%m%d-%H%M%S)-$(printf '%s' "$device" | tr -d '-' | cut -c1-8)}"
 mkdir -p "$out"

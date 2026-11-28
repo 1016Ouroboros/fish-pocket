@@ -81,7 +81,7 @@ struct FishPocketHTTP: Sendable {
 
 /// The Fish Pocket session and runtime key, kept in the Keychain on this device only.
 enum FishPocketKeychain {
-    private static let service = "com.wsw.dsh-ios.fish-pocket"
+    private static let service = "com.ouroboros1016.fishpocket.fish-pocket"
 
     static func read(_ account: String) -> String? {
         let query: [String: Any] = [

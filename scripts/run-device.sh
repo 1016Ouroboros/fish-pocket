@@ -31,4 +31,4 @@ xcodebuild -project DshIOS.xcodeproj -scheme DshIOS -configuration Debug -destin
   -derivedDataPath build/DerivedData -skipPackagePluginValidation -allowProvisioningUpdates DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" ${fish[@]+"${fish[@]}"} build -quiet
 app="build/DerivedData/Build/Products/Debug-iphoneos/DshIOS.app"
 xcrun devicectl device install app --device "$device" "$app"
-xcrun devicectl device process launch --device "$device" --terminate-existing --console com.wsw.dsh-ios
+xcrun devicectl device process launch --device "$device" --terminate-existing --console com.ouroboros1016.fishpocket

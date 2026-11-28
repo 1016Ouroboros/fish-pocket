@@ -68,7 +68,7 @@ struct RemoteCredentials: Codable, Equatable {
 
 /// The credentials, in the keychain: this device only, readable once it has been unlocked.
 enum RemoteKeychain {
-    private static let service = "com.wsw.dsh-ios.remote-control"
+    private static let service = "com.ouroboros1016.fishpocket.remote-control"
     private static let account = "credentials"
 
     private static var query: [String: Any] {

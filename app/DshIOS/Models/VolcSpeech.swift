@@ -145,7 +145,7 @@ final class VolcSpeech {
 
 /// The key in the keychain: this device only, readable once it has been unlocked.
 private enum VoiceKeychain {
-    private static let service = "com.wsw.dsh-ios.voice-input"
+    private static let service = "com.ouroboros1016.fishpocket.voice-input"
     private static let account = "volcengine-api-key"
 
     private static var query: [String: Any] {

@@ -25,4 +25,4 @@ xcodebuild -project DshIOS.xcodeproj -scheme DshIOS -destination "platform=iOS S
   -derivedDataPath build/DerivedData -skipPackagePluginValidation ${fish[@]+"${fish[@]}"} build -quiet
 app="build/DerivedData/Build/Products/Debug-iphonesimulator/DshIOS.app"
 xcrun simctl install "$device" "$app"
-timeout "${1:-90}" xcrun simctl launch --console-pty --terminate-running-process "$device" com.wsw.dsh-ios || true
+timeout "${1:-90}" xcrun simctl launch --console-pty --terminate-running-process "$device" com.ouroboros1016.fishpocket || true

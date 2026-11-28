@@ -1,9 +1,9 @@
-# Compile the app for the iOS simulator on every PR into main or release, without signing or running it.
-# Pushes to release are not built here: they only carry commits already checked on main or in a PR.
-# The same steps as scripts/run-sim.sh up to `xcodebuild build`: fetch nodejs-mobile,
+# Build an unsigned device IPA for this personal fork. The Windows owner downloads the
+# artifact, re-signs it with their own Apple ID, and installs it over USB. No App Store
+# signing and no paid developer program are involved.
+# The same steps as scripts/run-device.sh up to `xcodebuild build`: fetch nodejs-mobile,
 # Python and FFmpeg, build libgit2, assemble the engine tree, generate the project, compile.
-# macOS minutes are dear on a private repo: the downloaded / built vendor/ is
-# cached by the hash of the script that makes it, and docs-only changes skip.
+# Vendor downloads are cached by script hash, and docs-only changes skip the build.
 name: iOS build
 
 on:
@@ -28,7 +28,7 @@ jobs:
     # Xcode 27, and an older compiler here fails code they accept (it gave up type-checking a
     # long SwiftUI body). `xcode-27` is GitHub's macOS 27 image, a preview for now.
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
@@ -111,12 +111,28 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           cd app && xcodegen generate --quiet
 
-      # The vendored xcframeworks are arm64 only; a generic destination would add x86_64.
-      - name: Compile (iOS simulator)
+      # The vendored xcframeworks are arm64 only; a generic device destination keeps arm64.
+      # No signing identity here: the IPA is re-signed by its owner outside GitHub.
+      - name: Compile (iOS device, unsigned)
         working-directory: app
         run: |
           xcodebuild -project DshIOS.xcodeproj -scheme DshIOS \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/DerivedData -skipPackagePluginValidation \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedDataDevice -skipPackagePluginValidation \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build -quiet
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R app/build/DerivedDataDevice/Build/Products/Debug-iphoneos/DshIOS.app Payload/
+          zip -qry fish-pocket-unsigned.ipa Payload
+          ls -lh fish-pocket-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: fish-pocket-unsigned-ipa
+          path: fish-pocket-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
