@@ -21,6 +21,19 @@ cp -R "$src/skills" "$out/skills"
 (cd "$out" && npm install --omit=dev --os=ios --cpu=arm64 --ignore-scripts --no-audit --no-fund --loglevel=error)
 
 nm="$out/node_modules"
+# npm installs the iOS require-builtin shim as a symlink. Re-signing tools on Windows
+# can flatten or drop symlinks while rebuilding the IPA; then the engine misses the
+# shim and falls back to a .node binary iOS cannot load. Materialize it as a real dir.
+shim="$nm/node-addon-require-builtin-ios-arm64"
+if [ -L "$shim" ]; then
+  materialized="$shim.materialized"
+  rm -rf "$materialized"
+  mkdir -p "$materialized"
+  cp -R "$shim/." "$materialized/"
+  rm "$shim"
+  mv "$materialized" "$shim"
+fi
+[ -f "$shim/index.js" ] || { echo "build-engine: missing iOS require-builtin shim" >&2; exit 1; }
 before=$(du -sk "$nm" | cut -f1)
 # Native code: Mach-O/ELF addons and executables for other platforms, and the static
 # libraries a package ships to link its own addon against (libreoffice-kit's prebuilds).
